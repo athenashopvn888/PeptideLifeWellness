@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight, ExternalLink, FileCheck2, FileText, FlaskConical, ShieldCheck } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import DraftProductCard from '@/components/products/DraftProductCard';
-import { draftProducts, formatCas, getDraftProduct, getRelatedProducts } from '@/lib/data/draftProducts';
+import { draftProducts, publishedReport, formatCas, getDraftProduct, getRelatedProducts } from '@/lib/data/draftProducts';
 
 export function generateStaticParams() {
   return draftProducts.map(({ slug }) => ({ slug }));
@@ -27,11 +27,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   if (!product) notFound();
 
   const relatedProducts = getRelatedProducts(product);
+  const report = publishedReport(product);
   const identityRows = [
     ['CAS', formatCas(product.identity)],
     ['Lot', product.identity?.lot || 'Pending'],
     ['Storage', product.identity?.storage || 'Pending'],
-  ];
+  ].filter(([, value]) => value !== 'Pending');
 
   return (
     <div className="min-h-screen bg-[#eaf8fc] text-[#202327]">
@@ -56,33 +57,32 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
               <div className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[#c7ccd0] bg-[#c7ccd0]">
                 <div className="bg-[linear-gradient(145deg,#ffffff,#edf0f1)] px-4 py-3 sm:p-5"><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#69747b]">Price</p><p className="mt-1 text-2xl font-black sm:text-3xl">TBA</p></div>
-                <div className="bg-[linear-gradient(145deg,#ffffff,#edf0f1)] px-4 py-3 sm:p-5"><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#69747b]">COA status</p><p className="mt-1 text-lg font-black sm:text-xl">{product.coa?.status === 'available' ? 'Available' : 'Pending'}</p></div>
+                <div className="bg-[linear-gradient(145deg,#ffffff,#edf0f1)] px-4 py-3 sm:p-5"><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#69747b]">COA status</p><p className="mt-1 text-lg font-black sm:text-xl">{report ? 'Available' : 'Certificate pending'}</p></div>
               </div>
 
-              <dl className="mt-3 divide-y divide-[#e1eaee] rounded-xl border border-[#d5dee3] bg-[#f7fbfc]">
+              {identityRows.length > 0 && <dl className="mt-3 divide-y divide-[#e1eaee] rounded-xl border border-[#d5dee3] bg-[#f7fbfc]">
                 {identityRows.map(([label, value]) => (
                   <div key={label} className="flex items-baseline justify-between gap-4 px-4 py-2.5">
                     <dt className="shrink-0 text-[10px] font-bold uppercase tracking-[0.16em] text-[#7d909c]">{label}</dt>
                     <dd className="text-right text-sm font-semibold leading-5 text-[#1d2023]">{value}</dd>
                   </div>
                 ))}
-              </dl>
-              <p className="mt-2 text-[11px] leading-relaxed text-[#7a8790]">Catalogue identifiers only. Pending means not yet confirmed. A lot number is not a certificate of analysis.</p>
+              </dl>}
 
               <div className="mt-5 rounded-2xl border border-[#9bbbc8] bg-[linear-gradient(135deg,#e6f5f9,#ffffff)] p-5 shadow-[0_12px_30px_rgba(6,27,58,.07)]">
                 <div className="flex items-start gap-4">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#123d63] text-white"><FileCheck2 size={21} /></div>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#526f82]">Certificate of Analysis</p>
-                    {product.coa?.status === 'available' && product.coa.documentUrl ? (
+                    {report ? (
                       <>
                         <p className="mt-2 text-sm leading-relaxed text-[#566169]">Review the posted certificate and confirm its batch or lot number matches the product record.</p>
-                        <a href={product.coa.documentUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#123d63] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#061b3a]">View COA <ExternalLink size={15} /></a>
+                        <a href={report.documentUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#123d63] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#061b3a]">View COA <ExternalLink size={15} /></a>
                       </>
                     ) : (
                       <>
-                        <p className="mt-2 text-sm leading-relaxed text-[#566169]">A product-specific certificate has not been posted. No purity, identity, or batch result is implied.</p>
-                        <Link href="/coa" className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#8caebb] bg-white px-5 py-2.5 text-sm font-bold text-[#123d63] transition hover:border-[#123d63]">Check COA Library <ArrowRight size={15} /></Link>
+                        <p className="mt-2 text-sm leading-relaxed text-[#566169]">{product.identity?.lot ? 'No certificate is currently published for this lot.' : 'No certificate is currently published for this product.'}</p>
+                        <Link href={`/coa?product=${product.slug}`} className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#8caebb] bg-white px-5 py-2.5 text-sm font-bold text-[#123d63] transition hover:border-[#123d63]">Check certificate status <ArrowRight size={15} /></Link>
                       </>
                     )}
                   </div>
