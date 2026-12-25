@@ -24,6 +24,8 @@ export type DraftProduct = {
     documentUrl?: string;
     batchLot?: string;
     testedAt?: string;
+    reportId?: string;
+    issuedAt?: string;
     laboratory?: string;
   };
 };
@@ -233,8 +235,15 @@ export function getDraftProduct(slug: string) {
   return draftProducts.find((product) => product.slug === slug);
 }
 
+export function publishedReport(product: DraftProduct) {
+  const { coa, identity } = product;
+  if (coa?.status !== 'available' || !identity?.lot || coa.batchLot !== identity.lot ||
+      !coa.documentUrl || !coa.laboratory || !coa.reportId || !coa.issuedAt) return null;
+  return { ...coa, documentUrl: coa.documentUrl };
+}
+
 export function postedCoaCount() {
-  return draftProducts.filter((product) => product.coa?.status === 'available' && Boolean(product.coa.documentUrl)).length;
+  return draftProducts.filter((product) => publishedReport(product)).length;
 }
 
 export function formatCas(identity: DraftProduct['identity']) {

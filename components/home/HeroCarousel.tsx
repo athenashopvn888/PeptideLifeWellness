@@ -12,9 +12,9 @@ const slides = [
     imageClass: 'object-cover object-center',
     eyebrow: 'Nova Pure Labs',
     title: 'Precision in every detail.',
-    description: 'A modern research catalogue built around clear product identification, sourced scientific context, and transparent listing status.',
-    primary: { href: '/products', label: 'View Products' },
-    secondary: { href: '/coa', label: 'COA Library' },
+    description: 'Explore research compounds and blends, or look up a certificate of analysis by lot number.',
+    primary: { href: '/products', label: 'Browse products' },
+    secondary: { href: '/coa', label: 'Find a certificate' },
   },
   {
     image: '/images/nova-arctic/blank-vials-square.png',
@@ -22,9 +22,9 @@ const slides = [
     imageClass: 'object-cover object-[68%_center]',
     eyebrow: 'Research Catalogue',
     title: 'Explore our research catalogue.',
-    description: 'Each listing pairs the supplied identity and strength with a dedicated detail page, research context, and an honest documentation status.',
-    primary: { href: '/products', label: 'Browse Catalogue' },
-    secondary: { href: '/coa', label: 'COA Library' },
+    description: 'Search by name or strength, compare listings and check the lot number on your vial.',
+    primary: { href: '/products', label: 'Browse products' },
+    secondary: { href: '/coa', label: 'Find a certificate' },
   },
   {
     image: '/images/nova-arctic/molecular-structure-square.png',
@@ -34,7 +34,7 @@ const slides = [
     title: 'Context before conclusions.',
     description: 'Explore sourced research summaries, educational guides, calculation tools, and clear research-use boundaries in one place.',
     primary: { href: '/research', label: 'Explore Research' },
-    secondary: { href: '/coa', label: 'COA Library' },
+    secondary: { href: '/coa', label: 'Find a certificate' },
   },
 ] as const;
 
