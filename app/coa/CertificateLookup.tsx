@@ -9,10 +9,11 @@ import { matchesProduct } from '@/components/products/matchesProduct';
 
 export default function CertificateLookup({ initialSlug }: { initialSlug?: string }) {
   const selected = draftProducts.find(p => p.slug === initialSlug);
+  const [exactSlug, setExactSlug] = useState(selected?.slug);
   const [query, setQuery] = useState(selected?.identity?.lot ? '' : selected?.name ?? '');
   const [lot, setLot] = useState(selected?.identity?.lot ?? '');
   const code = lot.trim().toUpperCase();
-  const results = draftProducts.filter(p => matchesProduct(p, query) &&
+  const results = draftProducts.filter(p => (!exactSlug || p.slug === exactSlug) && matchesProduct(p, query) &&
     (!code || p.identity?.lot === code));
   const item = results.length === 1 ? results[0] : null;
   const subject = ['Certificate enquiry', item?.name ?? query, item?.strength, code].filter(Boolean).join(' ');
@@ -22,15 +23,15 @@ export default function CertificateLookup({ initialSlug }: { initialSlug?: strin
       <h2 className="text-2xl font-black text-[#13283b]">Find a certificate</h2>
       <div className="mt-4 grid items-end gap-3 rounded-2xl border border-[#b9d2dc] bg-white p-4 text-sm font-bold text-[#123d63] sm:grid-cols-[1fr_1fr_auto] sm:p-5">
         <label>Product or strength
-          <input type="search" placeholder="e.g. Selank 10 mg" value={query} onChange={e => setQuery(e.target.value)}
+          <input type="search" placeholder="e.g. Selank 10 mg" value={query} onChange={e => { setExactSlug(undefined); setQuery(e.target.value); }}
             className="mt-2 block w-full rounded-xl border border-[#adc5d1] px-3 py-3 text-base font-normal" />
         </label>
         <label>Exact lot number
-          <input type="search" placeholder="Enter the lot on your vial" value={lot} onChange={e => setLot(e.target.value)}
+          <input type="search" placeholder="Enter the lot on your vial" value={lot} onChange={e => { setExactSlug(undefined); setLot(e.target.value); }}
             className="mt-2 block w-full rounded-xl border border-[#adc5d1] px-3 py-3 text-base font-normal" />
         </label>
         <button type="button" className="rounded-xl bg-[#123d63] px-5 py-3.5 text-white hover:bg-[#061b3a]"
-          onClick={() => { setQuery(''); setLot(''); }}>Clear filters</button>
+          onClick={() => { setExactSlug(undefined); setQuery(''); setLot(''); }}>Clear filters</button>
       </div>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-[#40586b]">
         <p role="status" className="font-bold">{results.length === 0 ? 'No matching product. Check the strength and lot, including zeros and the letter O.' :

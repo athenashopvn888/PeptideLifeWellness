@@ -8,7 +8,13 @@ const projectRoot = path.resolve(scriptDir, '..');
 const basePath = path.join(scriptDir, 'assets', 'vip-label-base.png');
 const outputDir = path.join(projectRoot, 'public', 'products', 'nova-pure-drafts');
 
-const products = [
+const standalone = [
+  { file: 'ipamorelin-10mg-bottle-mockup.webp', lines: ['IPAMORELIN'], strength: '10 MG', size: 42 },
+  { file: 'glutathione-1500mg-bottle-mockup.webp', lines: ['GLUTATHIONE'], strength: '1500 MG', size: 37 },
+  { file: 'oxytocin-10mg-bottle-mockup.webp', lines: ['OXYTOCIN'], strength: '10 MG', size: 48 },
+];
+
+const products = process.argv.includes('--standalone') ? standalone : [
   { file: 'nad-plus-500mg.png', lines: ['NAD+'], strength: '500 MG', size: 92 },
   { file: 'retatrutide-10mg.png', lines: ['RETATRUTIDE'], strength: '10 MG', size: 41 },
   { file: 'retatrutide-20mg.png', lines: ['RETATRUTIDE'], strength: '20 MG', size: 41 },
@@ -78,9 +84,11 @@ function labelSvg({ lines, strength, size }) {
 await fs.mkdir(outputDir, { recursive: true });
 
 for (const product of products) {
-  await sharp(basePath)
-    .composite([{ input: labelSvg(product), top: 0, left: 0 }])
-    .png({ compressionLevel: 9, adaptiveFiltering: true })
+  const bottle = sharp(basePath)
+    .composite([{ input: labelSvg(product), top: 0, left: 0 }]);
+  if (product.file.endsWith('.webp')) bottle.webp({ quality: 94 });
+  else bottle.png({ compressionLevel: 9, adaptiveFiltering: true });
+  await bottle
     .toFile(path.join(outputDir, product.file));
 }
 
